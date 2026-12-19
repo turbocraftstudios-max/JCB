@@ -1,4 +1,4 @@
-name: Build HTML to APK (Fix White Screen)
+name: Build Vite React App to APK
 on:
   push:
     branches: [ main, master ]
@@ -16,26 +16,31 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Build React Vite App
+        run: |
+          npm install
+          npm run build
+
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Cordova & Build APK
+      - name: Package Dist Folder into APK
         run: |
           npm install -g cordova
           cordova create jcb_app com.turbocraft.jcb "JCB Hisab"
           rm -rf jcb_app/www/*
-          find . -maxdepth 3 -not -path '*/.*' -not -path './jcb_app*' -type f -exec cp {} jcb_app/www/ \;
+          cp -r dist/* jcb_app/www/
           cd jcb_app
-          sed -i 's|</widget>|<access origin="*" /><allow-navigation href="*" /><allow-intent href="*" /><preference name="MixedContentMode" value="0" /></widget>|g' config.xml
+          sed -i 's|</widget>|<access origin="*" /><allow-navigation href="*" /><preference name="MixedContentMode" value="0" /></widget>|g' config.xml
           cordova platform add android
           cordova build android
 
       - name: Upload Final APK
         uses: actions/upload-artifact@v4
         with:
-          name: JCB-Hisab-App-Fixed
+          name: JCB-Hisab-Final-APK
           path: jcb_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
           
