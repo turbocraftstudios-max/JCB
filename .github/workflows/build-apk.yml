@@ -1,4 +1,4 @@
-name: Build HTML to APK (Permanent)
+name: Build HTML to APK (Fix White Screen)
 on:
   push:
     branches: [ main, master ]
@@ -27,14 +27,15 @@ jobs:
           npm install -g cordova
           cordova create jcb_app com.turbocraft.jcb "JCB Hisab"
           rm -rf jcb_app/www/*
-          cp -r *.html *.css *.js jcb_app/www/ 2>/dev/null || true
+          find . -maxdepth 3 -not -path '*/.*' -not -path './jcb_app*' -type f -exec cp {} jcb_app/www/ \;
           cd jcb_app
+          sed -i 's|</widget>|<access origin="*" /><allow-navigation href="*" /><allow-intent href="*" /><preference name="MixedContentMode" value="0" /></widget>|g' config.xml
           cordova platform add android
           cordova build android
 
       - name: Upload Final APK
         uses: actions/upload-artifact@v4
         with:
-          name: JCB-Hisab-App
+          name: JCB-Hisab-App-Fixed
           path: jcb_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
           
