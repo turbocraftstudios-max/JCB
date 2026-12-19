@@ -1,21 +1,43 @@
-name: Build Android APK
-on: [push]
+name: Build HTML to APK (Permanent)
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Debug APK
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Cordova & Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
+          npm install -g cordova
+          cordova create jcb_app com.turbocraft.jcb "JCB Hisab"
+          rm -rf jcb_app/www/*
+          cp -r *.html *.css *.js jcb_app/www/ 2>/dev/null || true
+          cd jcb_app
+          cordova platform add android
+          cordova build android
+
+      - name: Upload Final APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: JCB-Hisab-App
+          path: jcb_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
           
