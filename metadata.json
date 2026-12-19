@@ -1,0 +1,6 @@
+{
+  "name": "JCB Hisab & Machine Calculator",
+  "description": "Mobile-first JCB work billing, customer ledger, diesel & maintenance expense tracker, and live profit calculator with offline localStorage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
